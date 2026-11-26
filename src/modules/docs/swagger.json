@@ -1,0 +1,449 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Auth Service API",
+        "description": "API documentation for the Auth Service and user management functionalities.",
+        "version": "1.0.0"
+    },  
+    "servers": [
+        {
+            "url": "http://localhost:4000/v1",
+            "description": "Local development server"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Endpoints related to user authentication"
+        },
+        {
+            "name": "Users",
+            "description": "Endpoints related to user management"
+        }
+    ],
+    "components": {
+        "schemas": {
+            "securitySchemes": {
+                "Authorization": {
+                    "type": "apiKey",
+                    "name": "Authorization",
+                    "scheme": "bearer",
+                    "in": "header",
+                    "description": "Enter your bearer token in the format **Bearer &lt;user-token&gt;**"
+                }
+            }
+        }
+    },
+    "paths": {
+        "/auth/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Register a new user",
+                "description": "Register a new user with the provided details, including fullname, username, email and password.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "example": {
+                                    "fullname": "John Wick",
+                                    "username": "johnwick",
+                                    "email": "johnwick-consequences@gmail.com",
+                                    "password": "johnwick12345"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User registered successfully"
+                    },
+                    "400": {
+                        "description": "Username or Email already exists or Bad request"
+                    }
+                }
+            }
+        },
+        "/auth/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login a user",
+                "description": "login a user with the provided (email/username) and password.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "example": {
+                                    "identifier": "johnwick | johnwick-consequences@gmail.com",
+                                    "password": "johnwick12345"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User logged in successfully"
+                    },
+                    "401": {
+                        "description": "Invalid password"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                }
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Logout a user",
+                "description": "Logout a user by invalidating their authentication token, token gets checked in authentication middleware.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "example": {
+                                    "token": "user-authentication-token"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Logged out successfully"
+                    },
+                    "401": {
+                        "description": "Please login first !!"
+                    }
+                }
+            }
+        },
+        "/auth/check": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Check authentication status",
+                "description": "Check if the provided authentication token is valid.",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Bearer user-authentication-token"
+                        },
+                        "description": "Bearer token for authentication"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "User is Authenticated"
+                    },
+                    "401": {
+                        "description": "Please login first !!"
+                    }
+                }
+            }
+        },
+        "/auth/remove-account": {
+            "delete": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Remove user account",
+                "description": "Permanently remove a user's account from the system. This action is irreversible and will delete all user data.",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Bearer user-authentication-token"
+                        },
+                        "description": "Bearer token for authentication"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Account removed successfully"
+                    },
+                    "401": {
+                        "description": "Please login first !!"
+                    }
+                }
+            }
+        },
+        "/auth/refresh": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Refresh authentication token",
+                "description": "Refresh the user's authentication token by providing a valid refresh token.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "example": {
+                                    "refreshToken": "user-refresh-token"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Token got refreshed successfully."
+                    },
+                    "401": {
+                        "description": "Invalid token or Login required"
+                    }
+                }
+            }
+        },
+        "/users/": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Get all users",
+                "description": "Retrieve a list of all registered users in the system. This endpoint is protected and requires authentication. Only ADMINs can access this endpoint.",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Bearer 6984d705f233ccba1b980a78"
+                        },
+                        "description": "Bearer token for authentication"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of users"
+                    },
+                    "401": {
+                        "description": "Please login first !!"
+                    },
+                    "403": {
+                        "description": "Access denied !!"
+                    },
+                    "404": {
+                        "description": "No users found"
+                    }
+                }
+            }
+        },
+        "/users/me": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Get current user details",
+                "description": "Retrieve the details of the currently authenticated user. This endpoint is protected and requires authentication.",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Bearer 6984d705f233ccba1b980a78"
+                        },
+                        "description": "Bearer token for authentication"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Show current user details"
+                    },
+                    "401": {
+                        "description": "Please login first !!"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Update current user details",
+                "description": "Update the details of the currently authenticated user. This endpoint is protected and requires authentication.",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Bearer 6984d705f233ccba1b980a78"
+                        },
+                        "description": "Bearer token for authentication"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "example": {
+                                    "username": "johnwickupdated",
+                                    "password": "newpassword12345"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Account details updated successfully"
+                    },
+                    "400": {
+                        "description": "Invalid User ID or Bad request"
+                    },
+                    "401": {
+                        "description": "Please login first !!"
+                    },
+                    "403": {
+                        "description": "Role, Email or Fullname update is not allowed"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                }         
+            }
+        },
+        "/users/:id": {
+            "delete": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Delete a user account",
+                "description": "Delete a user account by its ID. This endpoint is protected and requires authentication. Only ADMINs can access this endpoint.",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Bearer 6984d705f233ccba1b980a78"
+                        },
+                        "description": "Bearer token for authentication"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "6984d705f233ccba1b980a78"
+                        },
+                        "description": "ID of the user to delete"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User got removed successfully"
+                    },
+                    "400": {
+                        "description": "Invalid User ID or Bad request"
+                    },
+                    "401": {
+                        "description": "Please login first !!"
+                    },
+                    "403": {
+                        "description": "Access denied !!"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Update a user account",
+                "description": "Update a user account by its ID. This endpoint is protected and requires authentication. Only ADMINs can access this endpoint.",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Bearer 6984d705f233ccba1b980a78"
+                        },
+                        "description": "Bearer token for authentication"
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "6984d705f233ccba1b980a78"
+                        },
+                        "description": "ID of the user to update"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "example": {
+                                    "fullname": "John Wick",
+                                    "username": "johnwickupdatedbyadmin",
+                                    "email": "johnwick-consequences@gmail.com",
+                                    "password": "newpassword12345",
+                                    "role": "USER"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User details updated successfully"
+                    },
+                    "400": {
+                        "description": "Invalid User ID or Bad request"
+                    },
+                    "401": {
+                        "description": "Please login first !!"
+                    },
+                    "403": {
+                        "description": "Access denied !!"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }    
+                }
+            }
+        }
+    }
+}
